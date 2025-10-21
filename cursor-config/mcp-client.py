@@ -19,7 +19,7 @@ from mcp.types import Tool, TextContent
 import mcp.server.stdio
 
 # MCP服务器URL（可通过环境变量配置）
-MCP_SERVER_URL = os.environ.get('MCP_SERVER_URL', 'http://localhost:8080/mcp')
+MCP_SERVER_URL = os.environ.get('MCP_SERVER_URL')
 
 # 创建服务器实例
 app = Server("dbtools-client")

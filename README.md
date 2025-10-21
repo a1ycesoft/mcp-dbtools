@@ -13,6 +13,11 @@
   
 - **获取表DDL**：获取指定表的CREATE TABLE语句
 
+- **执行SQL查询**：执行SELECT查询并返回结果
+  - 仅支持SELECT查询，确保数据安全
+  - 自动限制返回行数，防止大量数据
+  - 返回完整的列信息和查询结果
+
 ### Redis功能
 提供常用Redis命令的自然语言操作接口：
 
@@ -177,6 +182,30 @@ curl -X POST http://localhost:8080/mcp \
   }'
 ```
 
+#### 4. 执行SQL查询
+
+```bash
+curl -X POST http://localhost:8080/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": "6",
+    "method": "tools/call",
+    "params": {
+      "name": "mysql_execute_query",
+      "arguments": {
+        "host": "localhost",
+        "port": 3306,
+        "database": "test_db",
+        "username": "root",
+        "password": "password",
+        "sql": "SELECT * FROM users WHERE age > 18 ORDER BY id DESC",
+        "limit": 100
+      }
+    }
+  }'
+```
+
 ### Redis示例
 
 #### 1. SET操作
@@ -186,7 +215,7 @@ curl -X POST http://localhost:8080/mcp \
   -H "Content-Type: application/json" \
   -d '{
     "jsonrpc": "2.0",
-    "id": "6",
+    "id": "7",
     "method": "tools/call",
     "params": {
       "name": "redis_set",
@@ -208,7 +237,7 @@ curl -X POST http://localhost:8080/mcp \
   -H "Content-Type: application/json" \
   -d '{
     "jsonrpc": "2.0",
-    "id": "7",
+    "id": "8",
     "method": "tools/call",
     "params": {
       "name": "redis_get",
@@ -228,7 +257,7 @@ curl -X POST http://localhost:8080/mcp \
   -H "Content-Type: application/json" \
   -d '{
     "jsonrpc": "2.0",
-    "id": "8",
+    "id": "9",
     "method": "tools/call",
     "params": {
       "name": "redis_hset",
@@ -250,7 +279,7 @@ curl -X POST http://localhost:8080/mcp \
   -H "Content-Type: application/json" \
   -d '{
     "jsonrpc": "2.0",
-    "id": "9",
+    "id": "10",
     "method": "tools/call",
     "params": {
       "name": "redis_keys",
@@ -346,12 +375,22 @@ java -Xms512m -Xmx2048m -jar target/mcp-dbtools-1.0.0.jar
 
 ## 与AI助手集成
 
-此MCP服务器设计用于与AI助手（如Claude、GPT等）集成，使AI能够：
+此MCP服务器设计用于与AI助手（如Claude、Cursor等）集成，使AI能够：
 
 1. 连接到MySQL数据库并获取表结构信息
 2. 基于表结构生成实体类、Mapper接口、XML文件等
-3. 执行常见的Redis操作
-4. 根据自然语言指令操作数据库
+3. 将自然语言查询转换为SQL并执行查询（AI负责生成SQL，工具负责执行）
+4. 执行常见的Redis操作
+5. 根据自然语言指令操作数据库
+
+### 典型工作流程
+
+**自然语言查询数据：**
+1. 用户：查询所有年龄大于18岁的用户
+2. AI调用 `mysql_get_tables` 了解表结构
+3. AI根据表结构生成SQL：`SELECT * FROM users WHERE age > 18`
+4. AI调用 `mysql_execute_query` 执行SQL并返回结果
+5. AI将结果以友好的方式呈现给用户
 
 ## 故障排除
 
@@ -384,9 +423,16 @@ MCP Database Tools Team
 
 ## 更新日志
 
+### v1.1.0 (2024-10-21)
+- 新增MySQL SQL查询执行工具（`mysql_execute_query`）
+- 支持AI助手自然语言转SQL查询场景
+- 增强安全性：SQL执行仅支持SELECT查询
+- 更新文档，补充SQL查询示例
+
 ### v1.0.0 (2024-11-05)
 - 初始版本发布
 - 支持MySQL表信息获取
+- 支持MySQL表DDL获取
 - 支持Redis常用命令
 - 实现MCP协议支持
 - 性能优化（连接池、并发查询）

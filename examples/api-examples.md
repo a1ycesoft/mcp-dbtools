@@ -138,6 +138,68 @@ curl -X POST http://localhost:8080/mcp \
   }'
 ```
 
+### 5. 执行SQL查询
+
+执行SELECT查询并返回结果（仅支持查询操作，不支持修改操作）：
+
+```bash
+curl -X POST http://localhost:8080/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": "7",
+    "method": "tools/call",
+    "params": {
+      "name": "mysql_execute_query",
+      "arguments": {
+        "host": "localhost",
+        "port": 3306,
+        "database": "test_db",
+        "username": "root",
+        "password": "your_password",
+        "sql": "SELECT * FROM users WHERE age > 18",
+        "limit": 100
+      }
+    }
+  }'
+```
+
+**返回结果包含：**
+- `sql`: 实际执行的SQL语句
+- `columns`: 结果集的列信息（名称、类型、标签）
+- `rows`: 查询结果数据
+- `rowCount`: 返回的行数
+
+**更多SQL查询示例：**
+
+带条件的查询：
+```json
+{
+  "sql": "SELECT id, name, email FROM users WHERE status = 1 AND age > 18"
+}
+```
+
+带排序和限制：
+```json
+{
+  "sql": "SELECT * FROM orders WHERE create_time >= '2024-01-01' ORDER BY id DESC"
+}
+```
+
+聚合查询：
+```json
+{
+  "sql": "SELECT category, COUNT(*) as count, AVG(price) as avg_price FROM products GROUP BY category"
+}
+```
+
+多表JOIN查询：
+```json
+{
+  "sql": "SELECT u.name, o.order_no, o.total FROM users u JOIN orders o ON u.id = o.user_id WHERE o.status = 1"
+}
+```
+
 ## Redis示例
 
 ### 字符串操作
