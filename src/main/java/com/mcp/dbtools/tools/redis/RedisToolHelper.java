@@ -18,14 +18,14 @@ public class RedisToolHelper {
     }
 
     /**
-     * 创建基础属性（host, port, password, db）
+     * 创建基础属性（host, port, password）
+     * 注意：集群模式不支持db选择
      */
     public static Map<String, Object> createBaseProperties() {
         Map<String, Object> properties = new HashMap<>();
         properties.put("host", createProperty("string", "Redis服务器地址"));
         properties.put("port", createProperty("integer", "Redis服务器端口，默认6379"));
         properties.put("password", createProperty("string", "Redis密码，如果有的话"));
-        properties.put("db", createProperty("integer", "Redis数据库编号，默认0"));
         return properties;
     }
 

@@ -5,12 +5,12 @@ import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisCluster;
 
 import java.util.*;
 
 /**
- * Redis SADD命令工具
+ * Redis SADD命令工具（集群模式）
  */
 @Component
 @RequiredArgsConstructor
@@ -48,21 +48,20 @@ public class SaddTool implements RedisTool {
         String host = (String) arguments.get("host");
         Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
         String password = (String) arguments.get("password");
-        Integer db = RedisToolHelper.getIntegerArgument(arguments, "db", 0);
 
-        try (Jedis jedis = connectionManager.getJedis(host, port, password, db)) {
-            String key = (String) arguments.get("key");
-            Object membersObj = arguments.get("members");
-            String[] members = RedisToolHelper.convertToStringArray(membersObj);
+        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
 
-            Long addedCount = jedis.sadd(key, members);
+        String key = (String) arguments.get("key");
+        Object membersObj = arguments.get("members");
+        String[] members = RedisToolHelper.convertToStringArray(membersObj);
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("key", key);
-            response.put("addedCount", addedCount);
-            response.put("members", Arrays.asList(members));
+        Long addedCount = jedisCluster.sadd(key, members);
 
-            return objectMapper.writeValueAsString(response);
-        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("key", key);
+        response.put("addedCount", addedCount);
+        response.put("members", Arrays.asList(members));
+
+        return objectMapper.writeValueAsString(response);
     }
 }

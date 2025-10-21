@@ -5,12 +5,12 @@ import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisCluster;
 
 import java.util.*;
 
 /**
- * Redis HSET命令工具
+ * Redis HSET命令工具（集群模式）
  */
 @Component
 @RequiredArgsConstructor
@@ -49,22 +49,21 @@ public class HsetTool implements RedisTool {
         String host = (String) arguments.get("host");
         Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
         String password = (String) arguments.get("password");
-        Integer db = RedisToolHelper.getIntegerArgument(arguments, "db", 0);
 
-        try (Jedis jedis = connectionManager.getJedis(host, port, password, db)) {
-            String key = (String) arguments.get("key");
-            String field = (String) arguments.get("field");
-            String value = String.valueOf(arguments.get("value"));
+        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
 
-            Long result = jedis.hset(key, field, value);
+        String key = (String) arguments.get("key");
+        String field = (String) arguments.get("field");
+        String value = String.valueOf(arguments.get("value"));
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("key", key);
-            response.put("field", field);
-            response.put("value", value);
-            response.put("newField", result == 1);
+        Long result = jedisCluster.hset(key, field, value);
 
-            return objectMapper.writeValueAsString(response);
-        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("key", key);
+        response.put("field", field);
+        response.put("value", value);
+        response.put("newField", result == 1);
+
+        return objectMapper.writeValueAsString(response);
     }
 }

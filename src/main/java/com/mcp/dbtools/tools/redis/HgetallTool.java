@@ -5,12 +5,12 @@ import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisCluster;
 
 import java.util.*;
 
 /**
- * Redis HGETALL命令工具
+ * Redis HGETALL命令工具（集群模式）
  */
 @Component
 @RequiredArgsConstructor
@@ -47,18 +47,17 @@ public class HgetallTool implements RedisTool {
         String host = (String) arguments.get("host");
         Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
         String password = (String) arguments.get("password");
-        Integer db = RedisToolHelper.getIntegerArgument(arguments, "db", 0);
 
-        try (Jedis jedis = connectionManager.getJedis(host, port, password, db)) {
-            String key = (String) arguments.get("key");
-            Map<String, String> values = jedis.hgetAll(key);
+        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("key", key);
-            response.put("count", values.size());
-            response.put("values", values);
+        String key = (String) arguments.get("key");
+        Map<String, String> values = jedisCluster.hgetAll(key);
 
-            return objectMapper.writeValueAsString(response);
-        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("key", key);
+        response.put("count", values.size());
+        response.put("values", values);
+
+        return objectMapper.writeValueAsString(response);
     }
 }

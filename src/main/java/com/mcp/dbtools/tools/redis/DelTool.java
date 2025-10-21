@@ -5,12 +5,12 @@ import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisCluster;
 
 import java.util.*;
 
 /**
- * Redis DEL命令工具
+ * Redis DEL命令工具（集群模式）
  */
 @Component
 @RequiredArgsConstructor
@@ -47,19 +47,18 @@ public class DelTool implements RedisTool {
         String host = (String) arguments.get("host");
         Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
         String password = (String) arguments.get("password");
-        Integer db = RedisToolHelper.getIntegerArgument(arguments, "db", 0);
 
-        try (Jedis jedis = connectionManager.getJedis(host, port, password, db)) {
-            Object keysObj = arguments.get("keys");
-            String[] keys = RedisToolHelper.convertToStringArray(keysObj);
+        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
 
-            Long deletedCount = jedis.del(keys);
+        Object keysObj = arguments.get("keys");
+        String[] keys = RedisToolHelper.convertToStringArray(keysObj);
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("deletedCount", deletedCount);
-            response.put("keys", Arrays.asList(keys));
+        Long deletedCount = jedisCluster.del(keys);
 
-            return objectMapper.writeValueAsString(response);
-        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("deletedCount", deletedCount);
+        response.put("keys", Arrays.asList(keys));
+
+        return objectMapper.writeValueAsString(response);
     }
 }

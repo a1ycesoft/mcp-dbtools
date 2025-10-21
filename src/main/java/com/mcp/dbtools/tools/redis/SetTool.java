@@ -5,12 +5,12 @@ import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisCluster;
 
 import java.util.*;
 
 /**
- * Redis SET命令工具
+ * Redis SET命令工具（集群模式）
  */
 @Component
 @RequiredArgsConstructor
@@ -49,26 +49,25 @@ public class SetTool implements RedisTool {
         String host = (String) arguments.get("host");
         Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
         String password = (String) arguments.get("password");
-        Integer db = RedisToolHelper.getIntegerArgument(arguments, "db", 0);
 
-        try (Jedis jedis = connectionManager.getJedis(host, port, password, db)) {
-            String key = (String) arguments.get("key");
-            String value = String.valueOf(arguments.get("value"));
+        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
 
-            String result;
-            if (arguments.containsKey("expireSeconds")) {
-                long seconds = ((Number) arguments.get("expireSeconds")).longValue();
-                result = jedis.setex(key, seconds, value);
-            } else {
-                result = jedis.set(key, value);
-            }
+        String key = (String) arguments.get("key");
+        String value = String.valueOf(arguments.get("value"));
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", "OK".equals(result));
-            response.put("key", key);
-            response.put("value", value);
-
-            return objectMapper.writeValueAsString(response);
+        String result;
+        if (arguments.containsKey("expireSeconds")) {
+            long seconds = ((Number) arguments.get("expireSeconds")).longValue();
+            result = jedisCluster.setex(key, seconds, value);
+        } else {
+            result = jedisCluster.set(key, value);
         }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", "OK".equals(result));
+        response.put("key", key);
+        response.put("value", value);
+
+        return objectMapper.writeValueAsString(response);
     }
 }

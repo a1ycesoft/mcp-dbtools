@@ -5,12 +5,12 @@ import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisCluster;
 
 import java.util.*;
 
 /**
- * Redis LRANGE命令工具
+ * Redis LRANGE命令工具（集群模式）
  */
 @Component
 @RequiredArgsConstructor
@@ -49,23 +49,22 @@ public class LrangeTool implements RedisTool {
         String host = (String) arguments.get("host");
         Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
         String password = (String) arguments.get("password");
-        Integer db = RedisToolHelper.getIntegerArgument(arguments, "db", 0);
 
-        try (Jedis jedis = connectionManager.getJedis(host, port, password, db)) {
-            String key = (String) arguments.get("key");
-            long start = ((Number) arguments.get("start")).longValue();
-            long stop = ((Number) arguments.get("stop")).longValue();
+        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
 
-            List<String> values = jedis.lrange(key, start, stop);
+        String key = (String) arguments.get("key");
+        long start = ((Number) arguments.get("start")).longValue();
+        long stop = ((Number) arguments.get("stop")).longValue();
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("key", key);
-            response.put("start", start);
-            response.put("stop", stop);
-            response.put("count", values.size());
-            response.put("values", values);
+        List<String> values = jedisCluster.lrange(key, start, stop);
 
-            return objectMapper.writeValueAsString(response);
-        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("key", key);
+        response.put("start", start);
+        response.put("stop", stop);
+        response.put("count", values.size());
+        response.put("values", values);
+
+        return objectMapper.writeValueAsString(response);
     }
 }

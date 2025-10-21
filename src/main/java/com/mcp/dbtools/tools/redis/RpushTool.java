@@ -5,12 +5,12 @@ import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisCluster;
 
 import java.util.*;
 
 /**
- * Redis RPUSH命令工具
+ * Redis RPUSH命令工具（集群模式）
  */
 @Component
 @RequiredArgsConstructor
@@ -48,21 +48,20 @@ public class RpushTool implements RedisTool {
         String host = (String) arguments.get("host");
         Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
         String password = (String) arguments.get("password");
-        Integer db = RedisToolHelper.getIntegerArgument(arguments, "db", 0);
 
-        try (Jedis jedis = connectionManager.getJedis(host, port, password, db)) {
-            String key = (String) arguments.get("key");
-            Object valuesObj = arguments.get("values");
-            String[] values = RedisToolHelper.convertToStringArray(valuesObj);
+        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
 
-            Long length = jedis.rpush(key, values);
+        String key = (String) arguments.get("key");
+        Object valuesObj = arguments.get("values");
+        String[] values = RedisToolHelper.convertToStringArray(valuesObj);
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("key", key);
-            response.put("length", length);
-            response.put("values", Arrays.asList(values));
+        Long length = jedisCluster.rpush(key, values);
 
-            return objectMapper.writeValueAsString(response);
-        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("key", key);
+        response.put("length", length);
+        response.put("values", Arrays.asList(values));
+
+        return objectMapper.writeValueAsString(response);
     }
 }

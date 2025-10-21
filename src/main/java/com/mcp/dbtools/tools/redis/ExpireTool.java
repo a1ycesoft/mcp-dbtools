@@ -5,7 +5,7 @@ import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisCluster;
 
 import java.util.*;
 
@@ -48,19 +48,18 @@ public class ExpireTool implements RedisTool {
         String host = (String) arguments.get("host");
         Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
         String password = (String) arguments.get("password");
-        Integer db = RedisToolHelper.getIntegerArgument(arguments, "db", 0);
 
-        try (Jedis jedis = connectionManager.getJedis(host, port, password, db)) {
-            String key = (String) arguments.get("key");
-            long seconds = ((Number) arguments.get("seconds")).longValue();
-            Long result = jedis.expire(key, seconds);
+        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("key", key);
-            response.put("success", result == 1);
-            response.put("seconds", seconds);
+        String key = (String) arguments.get("key");
+        long seconds = ((Number) arguments.get("seconds")).longValue();
+        Long result = jedisCluster.expire(key, seconds);
 
-            return objectMapper.writeValueAsString(response);
-        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("key", key);
+        response.put("success", result == 1);
+        response.put("seconds", seconds);
+
+        return objectMapper.writeValueAsString(response);
     }
 }
