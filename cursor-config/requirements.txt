@@ -1,0 +1,9 @@
+# MCP Database Tools Client - Python依赖
+
+# MCP SDK - Model Context Protocol
+mcp>=0.9.0
+
+# HTTP客户端库
+httpx>=0.27.0
+
+
