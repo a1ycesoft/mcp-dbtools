@@ -12,6 +12,7 @@ import asyncio
 import json
 import os
 import sys
+import uuid
 from typing import Any
 import httpx
 from mcp.server import Server
@@ -50,7 +51,7 @@ async def forward_to_http_server(method: str, params: dict = None) -> dict:
     try:
         request_data = {
             "jsonrpc": "2.0",
-            "id": 1,
+            "id": str(uuid.uuid4()),
             "method": method,
             "params": params or {}
         }
