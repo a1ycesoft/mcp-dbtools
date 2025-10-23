@@ -32,9 +32,8 @@ public class MySqlDataSourceManager {
                     "?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai");
             config.setUsername(username);
             config.setPassword(password);
-            config.setMaximumPoolSize(30);
-            config.setMinimumIdle(10);
-            config.setConnectionTimeout(10000);
+            config.setMaximumPoolSize(5);
+            config.setConnectionTimeout(30000);
             config.setIdleTimeout(600000);
             config.setMaxLifetime(1800000);
 
