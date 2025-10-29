@@ -3,7 +3,8 @@ package com.mcp.dbtools.service;
 import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.tools.mysql.MySqlTool;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,10 +14,11 @@ import java.util.stream.Collectors;
 /**
  * MySQL工具服务 - 工具管理器
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MySqlToolService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(MySqlToolService.class);
 
     private final List<MySqlTool> mysqlTools;
 
@@ -38,7 +40,7 @@ public class MySqlToolService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Unknown tool: " + toolName));
 
-        log.info("执行MySQL工具: {}", toolName);
+        LOGGER.info("执行MySQL工具: {}", toolName);
         return tool.execute(arguments);
     }
 }

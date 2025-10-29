@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mcp.dbtools.config.MySqlDataSourceManager;
 import com.mcp.dbtools.model.ToolInfo;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
@@ -14,10 +15,11 @@ import java.util.*;
 /**
  * 执行SQL INSERT工具
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ExecuteInsertTool implements MySqlTool {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ExecuteInsertTool.class);
 
     private final MySqlDataSourceManager dataSourceManager;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -68,7 +70,7 @@ public class ExecuteInsertTool implements MySqlTool {
 
         try (Connection conn = dataSource.getConnection()) {
             String finalSql = sql.trim();
-            log.info("执行INSERT语句: {}", finalSql);
+            LOGGER.info("执行INSERT语句: {}", finalSql);
 
             try (Statement stmt = conn.createStatement()) {
                 int affectedRows = stmt.executeUpdate(finalSql, Statement.RETURN_GENERATED_KEYS);

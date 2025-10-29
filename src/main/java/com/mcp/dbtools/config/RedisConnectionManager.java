@@ -1,7 +1,8 @@
 package com.mcp.dbtools.config;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import redis.clients.jedis.HostAndPort;
 import redis.clients.jedis.JedisCluster;
@@ -15,9 +16,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Redis集群连接管理器
  */
-@Slf4j
 @Component
 public class RedisConnectionManager {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(RedisConnectionManager.class);
 
     private final Map<String, JedisCluster> jedisClusterCache = new ConcurrentHashMap<>();
 
@@ -28,7 +30,7 @@ public class RedisConnectionManager {
         String key = host + ":" + port;
 
         return jedisClusterCache.computeIfAbsent(key, k -> {
-            log.info("创建新的Redis集群连接: {}", key);
+            LOGGER.info("创建新的Redis集群连接: {}", key);
 
             JedisPoolConfig config = new JedisPoolConfig();
             config.setMaxTotal(10);
@@ -55,7 +57,7 @@ public class RedisConnectionManager {
             try {
                 cluster.close();
             } catch (Exception e) {
-                log.error("关闭Redis集群连接失败", e);
+                LOGGER.error("关闭Redis集群连接失败", e);
             }
         });
         jedisClusterCache.clear();

@@ -2,7 +2,8 @@ package com.mcp.dbtools.config;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
@@ -12,9 +13,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * MySQL数据源管理器
  */
-@Slf4j
 @Component
 public class MySqlDataSourceManager {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(MySqlDataSourceManager.class);
 
     private final Map<String, DataSource> dataSourceCache = new ConcurrentHashMap<>();
 
@@ -26,7 +28,7 @@ public class MySqlDataSourceManager {
         String key = host + ":" + port + "/" + database + "/" + username;
 
         return dataSourceCache.computeIfAbsent(key, k -> {
-            log.info("创建新的数据源连接: {}", key);
+            LOGGER.info("创建新的数据源连接: {}", key);
             HikariConfig config = new HikariConfig();
             config.setJdbcUrl("jdbc:mysql://" + host + ":" + port + "/" + database +
                     "?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai");

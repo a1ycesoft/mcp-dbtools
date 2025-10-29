@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mcp.dbtools.config.MySqlDataSourceManager;
 import com.mcp.dbtools.model.ToolInfo;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
@@ -14,10 +15,11 @@ import java.util.*;
 /**
  * 执行SQL查询工具（只支持SELECT查询）
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ExecuteQueryTool implements MySqlTool {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ExecuteQueryTool.class);
 
     private final MySqlDataSourceManager dataSourceManager;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -75,7 +77,7 @@ public class ExecuteQueryTool implements MySqlTool {
                 finalSql += " LIMIT " + limit;
             }
 
-            log.info("执行SQL查询: {}", finalSql);
+            LOGGER.info("执行SQL查询: {}", finalSql);
 
             try (Statement stmt = conn.createStatement()) {
                 stmt.setMaxRows(limit);

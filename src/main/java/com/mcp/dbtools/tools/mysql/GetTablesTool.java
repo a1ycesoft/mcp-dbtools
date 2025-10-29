@@ -6,7 +6,8 @@ import com.mcp.dbtools.model.TableInfo;
 import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.MySqlDataSourceManager;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
@@ -19,10 +20,11 @@ import java.util.*;
 /**
  * 获取MySQL表信息工具
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class GetTablesTool implements MySqlTool {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GetTablesTool.class);
 
     private final MySqlDataSourceManager dataSourceManager;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -71,11 +73,11 @@ public class GetTablesTool implements MySqlTool {
         try (Connection conn = dataSource.getConnection()) {
             // 1. 先查询所有表名
             Set<String> allTableNames = getAllTableNames(conn, database, tablePattern);
-            log.info("数据库中总共有{}个表", allTableNames.size());
+            LOGGER.info("数据库中总共有{}个表", allTableNames.size());
 
             // 2. 对表名去重，提取独特的表名（去除分表后缀）
             Set<String> uniqueTableNames = extractUniqueTableNames(allTableNames);
-            log.info("去重后有{}个独特的表名", uniqueTableNames.size());
+            LOGGER.info("去重后有{}个独特的表名", uniqueTableNames.size());
 
             // 3. 根据独特的表名查询详细信息
             List<TableInfo> tables = new ArrayList<>();
@@ -158,7 +160,7 @@ public class GetTablesTool implements MySqlTool {
         // 查找匹配的实际表名（可能是 tableName, tableName_0, tableName0 等）
         String actualTableName = findActualTableName(conn, database, uniqueTableName);
         if (actualTableName == null) {
-            log.warn("未找到匹配的表：{}", uniqueTableName);
+            LOGGER.warn("未找到匹配的表：{}", uniqueTableName);
             return null;
         }
 

@@ -3,7 +3,8 @@ package com.mcp.dbtools.controller;
 import com.mcp.dbtools.model.McpRequest;
 import com.mcp.dbtools.model.McpResponse;
 import com.mcp.dbtools.service.McpService;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,10 +14,11 @@ import java.util.Map;
 /**
  * MCP协议控制器
  */
-@Slf4j
 @RestController
 @RequestMapping("/mcp")
 public class McpController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(McpController.class);
 
     @Autowired
     private McpService mcpService;
@@ -27,11 +29,11 @@ public class McpController {
      */
     @PostMapping
     public McpResponse handleRequest(@RequestBody McpRequest request) {
-        log.info("收到MCP请求: method={}, id={}", request.getMethod(), request.getId());
+        LOGGER.info("收到MCP请求: method={}, id={}", request.getMethod(), request.getId());
         try {
             return mcpService.handleRequest(request);
         } catch (Exception e) {
-            log.error("处理MCP请求失败", e);
+            LOGGER.error("处理MCP请求失败", e);
             return McpResponse.error(request.getId(), -32603, "Internal error: " + e.getMessage());
         }
     }

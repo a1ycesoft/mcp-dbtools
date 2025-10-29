@@ -3,7 +3,8 @@ package com.mcp.dbtools.service;
 import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.tools.redis.RedisTool;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,10 +14,11 @@ import java.util.stream.Collectors;
 /**
  * Redis工具服务 - 工具管理器
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RedisToolService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(RedisToolService.class);
 
     private final List<RedisTool> redisTools;
 
@@ -38,7 +40,7 @@ public class RedisToolService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Unknown tool: " + toolName));
 
-        log.info("执行Redis工具: {}", toolName);
+        LOGGER.info("执行Redis工具: {}", toolName);
         return tool.execute(arguments);
     }
 }

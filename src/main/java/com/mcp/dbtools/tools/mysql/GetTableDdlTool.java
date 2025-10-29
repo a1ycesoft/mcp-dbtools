@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.MySqlDataSourceManager;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
@@ -16,10 +17,11 @@ import java.util.Map;
 /**
  * 获取MySQL表DDL工具
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class GetTableDdlTool implements MySqlTool {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GetTableDdlTool.class);
 
     private final MySqlDataSourceManager dataSourceManager;
     private final ObjectMapper objectMapper = new ObjectMapper();

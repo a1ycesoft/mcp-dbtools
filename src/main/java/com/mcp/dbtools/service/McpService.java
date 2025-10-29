@@ -4,7 +4,8 @@ import com.mcp.dbtools.config.McpConfig;
 import com.mcp.dbtools.model.McpRequest;
 import com.mcp.dbtools.model.McpResponse;
 import com.mcp.dbtools.model.ToolInfo;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,9 +14,10 @@ import java.util.*;
 /**
  * MCP服务核心处理
  */
-@Slf4j
 @Service
 public class McpService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(McpService.class);
 
     @Autowired
     private McpConfig mcpConfig;
@@ -109,7 +111,7 @@ public class McpService {
             return McpResponse.success(request.getId(), response);
 
         } catch (Exception e) {
-            log.error("执行工具失败: {}", toolName, e);
+            LOGGER.error("执行工具失败: {}", toolName, e);
             return McpResponse.error(request.getId(), -32603, "Tool execution failed: " + e.getMessage());
         }
     }
