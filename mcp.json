@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "dbtools": {
+      "url": "http://localhost:1733/mcp"
+    }
+  }
+}

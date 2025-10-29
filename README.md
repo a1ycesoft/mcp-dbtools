@@ -4,50 +4,45 @@
 
 ## 📖 项目简介
 
-MCP Database Tools 是一个实现了 MCP 协议的数据库工具服务器，允许 AI 助手（如 Cursor、Claude Desktop 等）通过标准化接口直接操作 MySQL 和 Redis 数据库。项目采用 Spring Boot 开发，通过 HTTP 接口提供服务，并通过 Python 客户端适配器实现 stdio 协议通信。
+MCP Database Tools 是一个实现了 MCP 协议的数据库工具服务器，允许 AI 助手（如 Cursor、Claude Desktop 等）通过标准化接口直接操作 MySQL 和 Redis 数据库。项目采用 Spring Boot 开发，通过简洁的 HTTP 接口提供服务，**Cursor 可直接连接，无需 Python 中间层**。
 
 ### 核心特性
 
 - ✅ **MySQL 数据库操作**：支持查询、插入、更新、删除等 SQL 操作
 - ✅ **Redis 缓存操作**：支持 String、Hash、List、Set 等数据类型操作
+- ✅ **直接 HTTP 连接**：Cursor 直接连接，无需 Python 中间层
+- ✅ **简洁高效**：纯 HTTP 请求-响应，无复杂的 SSE 机制
 - ✅ **动态连接管理**：无需预配置，支持运行时动态连接数据库
 - ✅ **MCP 协议标准**：完全遵循 MCP 协议规范
 - ✅ **连接池管理**：使用 HikariCP 优化 MySQL 连接性能
-- ✅ **集群支持**：支持 Redis 单机和集群模式
+- ✅ **远程部署支持**：支持本地和远程服务器部署
 
 ## 🏗️ 项目架构
 
 ### 整体架构
 
 ```
-┌─────────────────┐
-│  Cursor / IDE   │
-│  AI Assistant   │
-└────────┬────────┘
-         │ stdio
-         │
-┌────────▼────────────────┐
-│  Python MCP Client      │
-│  (mcp-client.py)        │
-│  - stdio 适配器         │
-│  - 协议转换             │
-└────────┬────────────────┘
-         │ HTTP
-         │
-┌────────▼────────────────┐
-│  Spring Boot Server     │
-│  (MCP Database Tools)   │
-│  - MCP 协议处理         │
-│  - 工具路由分发         │
-│  - 数据库连接管理       │
-└────────┬────────────────┘
-         │
-    ┌────┴────┐
-    │         │
-┌───▼───┐ ┌──▼──┐
-│ MySQL │ │Redis│
-└───────┘ └─────┘
+┌─────────────────┐          SSE           ┌─────────────────────┐
+│  Cursor / IDE   │ ←────────────────────→ │  Spring Boot Server │
+│  AI Assistant   │   (持久连接+消息)      │  (MCP DB Tools)     │
+└─────────────────┘                         │  - MCP 协议处理     │
+                                            │  - SSE 连接管理     │
+                                            │  - 工具路由分发     │
+                                            │  - 数据库连接管理   │
+                                            └──────────┬──────────┘
+                                                       │
+                                                  ┌────┴────┐
+                                                  │         │
+                                              ┌───▼───┐ ┌──▼──┐
+                                              │ MySQL │ │Redis│
+                                              └───────┘ └─────┘
 ```
+
+**特点**：
+- ✅ **零中间层**：Cursor 直接通过 SSE 与服务器通信
+- ✅ **持久连接**：使用 Server-Sent Events 保持长连接
+- ✅ **实时通信**：支持双向消息传递
+- ✅ **支持远程**：可连接远程部署的服务器
 
 ### 代码结构
 
@@ -100,12 +95,12 @@ src/main/java/com/mcp/dbtools/
 
 - **后端框架**: Spring Boot 2.3.12
 - **Java 版本**: JDK 1.8
+- **通信协议**: Server-Sent Events (SSE)
 - **数据库驱动**: 
   - MySQL Connector 8.0.28
   - Jedis 3.8.0 (Redis)
 - **连接池**: HikariCP 3.4.5
 - **构建工具**: Maven
-- **协议适配**: Python 3.x + MCP SDK
 
 ## 🚀 快速开始
 
@@ -113,7 +108,7 @@ src/main/java/com/mcp/dbtools/
 
 - JDK 1.8+
 - Maven 3.x
-- Python 3.x (用于 Cursor 集成)
+- Cursor IDE（支持 HTTP 传输的版本）
 
 ### 安装步骤
 
@@ -150,40 +145,29 @@ curl http://localhost:1733/mcp/health
 
 ### Cursor 集成配置
 
-#### 1. 安装 Python 依赖
+#### 配置 Cursor
 
-```bash
-cd cursor-config
-pip install -r requirements.txt
-```
+编辑 Cursor 的 MCP 配置文件：
+- Windows: `%APPDATA%\Cursor\User\globalStorage\mcp.json`
+- Mac/Linux: `~/.cursor/mcp.json`
 
-#### 2. 配置 Cursor
-
-编辑 Cursor 的 MCP 配置文件（通常在 `~/.cursor/mcp.json`）：
+**使用 SSE 模式（推荐）**：
 
 ```json
 {
   "mcpServers": {
     "dbtools": {
-      "command": "python",
-      "args": [
-        "D:/projects/mcp-dbtools/cursor-config/mcp-client.py"   // 改为自己的文件地址
-      ],
-      "env": {
-        "MCP_SERVER_URL": "http://localhost:1733/mcp"
-      }
+      "url": "http://localhost:1733/mcp"
     }
   }
 }
 ```
 
-#### 3. 重启 Cursor
+**就这么简单！** 无需安装 Python，无需任何依赖，Cursor 直接通过 SSE 连接服务器。
+
+#### 重启 Cursor
 
 配置完成后重启 Cursor，即可在 AI 对话中使用数据库工具。
-
-![image-20251022100431663](D:\Users\80416491\AppData\Roaming\Typora\typora-user-images\image-20251022100431663.png)
-
-如图画面说明设置正确，ai可以在Agent模式下调用mcp工具。
 
 ## 📚 功能说明
 
