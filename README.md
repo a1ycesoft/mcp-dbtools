@@ -29,6 +29,8 @@ java -jar target/mcp-dbtools-1.0.0.jar
 
 ### 3. 配置 Cursor
 
+![image-20251029173813772](D:\Users\80416491\AppData\Roaming\Typora\typora-user-images\image-20251029173813772.png)
+
 编辑 Cursor 的 MCP 配置文件：
 - **Windows**: `%APPDATA%\Cursor\User\globalStorage\mcp.json`
 - **Mac/Linux**: `~/.cursor/mcp.json`
@@ -48,6 +50,8 @@ java -jar target/mcp-dbtools-1.0.0.jar
 ### 4. 重启 Cursor
 
 配置生效，现在可以在 Cursor 中使用数据库工具了！
+
+![image-20251029173702066](D:\Users\80416491\AppData\Roaming\Typora\typora-user-images\image-20251029173702066.png)
 
 ## 📚 可用工具
 
@@ -75,31 +79,50 @@ java -jar target/mcp-dbtools-1.0.0.jar
 
 ## 💡 使用示例
 
-### 在 Cursor 中查询数据库
+连接配置完成后，可以直接在 Cursor 中与 AI 对话：
 
-直接在 Cursor 对话中说：
-
-```
-数据库：localhost:3306/mydb
-账号：root
-密码：password
-帮我查询有哪些表，并查看 users 表的前 10 条数据
-```
-
-Cursor 会自动：
-1. 调用 `mysql_get_tables` 获取表列表
-2. 调用 `mysql_execute_query` 查询数据
-3. 以表格形式展示结果
-
-### 操作 Redis
+**示例 1：根据数据库中表信息生成对应实体类（兼容大量分表情况）**
 
 ```
-Redis：localhost:6379
+地址：game-instant-farm-bhw.mysql.oppo.test:33066
+数据库：farm_game
+账号：dev_user
+密码：jRm8wLfydxHUdCoAj9dPflG4_X6vu8d7
+根据表信息为我在entity下生成对应实体类，包含getter setter toString方法。
+```
+
+![img](https://odocs.myoas.com/uploader/f/9Wlp9jFDlMqBr5DE.png?source=all&accessToken=eyJhbGciOiJIUzI1NiIsImtpZCI6ImRlZmF1bHQiLCJ0eXAiOiJKV1QifQ.eyJleHAiOjE3NjE3MzEzMTYsImZpbGVHVUlEIjoiOTAzME1XMVg1TmZ4MW5xdyIsImlhdCI6MTc2MTczMDcxNiwiaXNzIjoidXBsb2FkZXJfYWNjZXNzX3Jlc291cmNlIiwicGFhIjoiYWxsOmFsbDo4ZmUzNjY3OC04NWE4LTQ0YWItYWQ4MC1lYWYyOTEwMjA3MDAiLCJ1c2VySWQiOjMzOTYxOH0.Btr30Sgzm2xjNrFoFV8DlgC-o4JpuDw4neelTWmydG8)
+
+ 
+
+**示例 2：数据库表记录的增删改查**
+
+```
+地址：game-instant-farm-bhw.mysql.oppo.test:33066
+数据库：xxl_job
+账号：dev_user
+密码：jRm8wLfydxHUdCoAj9dPflG4_X6vu8d7
+为我在用户表中创建几条测试数据。
+```
+
+### ![img](https://odocs.myoas.com/uploader/f/jwk0Qy0ajRgQexyE.png?source=all&accessToken=eyJhbGciOiJIUzI1NiIsImtpZCI6ImRlZmF1bHQiLCJ0eXAiOiJKV1QifQ.eyJleHAiOjE3NjE3MzEzMTYsImZpbGVHVUlEIjoiOTAzME1XMVg1TmZ4MW5xdyIsImlhdCI6MTc2MTczMDcxNiwiaXNzIjoidXBsb2FkZXJfYWNjZXNzX3Jlc291cmNlIiwicGFhIjoiYWxsOmFsbDo4ZmUzNjY3OC04NWE4LTQ0YWItYWQ4MC1lYWYyOTEwMjA3MDAiLCJ1c2VySWQiOjMzOTYxOH0.Btr30Sgzm2xjNrFoFV8DlgC-o4JpuDw4neelTWmydG8)
+
+可以看到，ai采用了递进式的思考过程。由于“用户表”的指代不明确，ai先查询所有表，确定用户表名称，然后查看现有数据，确定数据样式，再插入测试数据，最后检查。
+
+ 
+
+**示例 3：Redis操作**
+
+```
+地址：instant-platform-farm-redis-test.redis.oppo.test
+端口：6379
 密码：123456
-帮我设置 key=username, value=张三，过期时间 60 秒
+帮我hset shirokey k1 v1 k2 v2 k3 v3，并检查。
 ```
 
-Cursor 会自动调用 `redis_set` 和 `redis_expire` 完成操作。
+![img](https://odocs.myoas.com/uploader/f/ZoFMsh9N7wdTGiA1.png?source=all&accessToken=eyJhbGciOiJIUzI1NiIsImtpZCI6ImRlZmF1bHQiLCJ0eXAiOiJKV1QifQ.eyJleHAiOjE3NjE3MzEzMTYsImZpbGVHVUlEIjoiOTAzME1XMVg1TmZ4MW5xdyIsImlhdCI6MTc2MTczMDcxNiwiaXNzIjoidXBsb2FkZXJfYWNjZXNzX3Jlc291cmNlIiwicGFhIjoiYWxsOmFsbDo4ZmUzNjY3OC04NWE4LTQ0YWItYWQ4MC1lYWYyOTEwMjA3MDAiLCJ1c2VySWQiOjMzOTYxOH0.Btr30Sgzm2xjNrFoFV8DlgC-o4JpuDw4neelTWmydG8)
+
+
 
 ## 🏗️ 项目架构
 
