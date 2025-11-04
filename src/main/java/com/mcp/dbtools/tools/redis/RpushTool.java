@@ -1,9 +1,6 @@
 package com.mcp.dbtools.tools.redis;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import redis.clients.jedis.JedisCluster;
 
@@ -13,11 +10,11 @@ import java.util.*;
  * Redis RPUSH命令工具（集群模式）
  */
 @Component
-@RequiredArgsConstructor
-public class RpushTool implements RedisTool {
+public class RpushTool extends AbstractRedisTool {
 
-    private final RedisConnectionManager connectionManager;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    public RpushTool(RedisConnectionManager connectionManager) {
+        super(connectionManager);
+    }
 
     @Override
     public String getToolName() {
@@ -25,32 +22,26 @@ public class RpushTool implements RedisTool {
     }
 
     @Override
-    public ToolInfo getToolInfo() {
-        Map<String, Object> schema = new HashMap<>();
-        schema.put("type", "object");
-
-        Map<String, Object> properties = RedisToolHelper.createBaseProperties();
-        properties.put("key", RedisToolHelper.createProperty("string", "Redis键名"));
-        properties.put("values", RedisToolHelper.createProperty("array", "值列表"));
-
-        schema.put("properties", properties);
-        schema.put("required", Arrays.asList("host", "key", "values"));
-
-        return ToolInfo.builder()
-                .name(getToolName())
-                .description("将一个或多个值插入到列表尾部")
-                .inputSchema(schema)
-                .build();
+    protected String getToolDescription() {
+        return "将一个或多个值插入到列表尾部";
     }
 
     @Override
-    public Object execute(Map<String, Object> arguments) throws Exception {
-        String host = (String) arguments.get("host");
-        Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
-        String password = (String) arguments.get("password");
+    protected Map<String, Object> getAdditionalProperties() {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("key", RedisToolHelper.createProperty("string", "Redis键名"));
+        properties.put("values", RedisToolHelper.createProperty("array", "值列表"));
+        return properties;
+    }
 
-        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
+    @Override
+    protected List<String> getAdditionalRequiredFields() {
+        return Arrays.asList("key", "values");
+    }
 
+    @Override
+    protected Map<String, Object> executeRedisCommand(
+            JedisCluster jedisCluster, Map<String, Object> arguments) {
         String key = (String) arguments.get("key");
         Object valuesObj = arguments.get("values");
         String[] values = RedisToolHelper.convertToStringArray(valuesObj);
@@ -61,7 +52,6 @@ public class RpushTool implements RedisTool {
         response.put("key", key);
         response.put("length", length);
         response.put("values", Arrays.asList(values));
-
-        return objectMapper.writeValueAsString(response);
+        return response;
     }
 }

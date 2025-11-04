@@ -1,9 +1,6 @@
 package com.mcp.dbtools.tools.redis;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mcp.dbtools.model.ToolInfo;
 import com.mcp.dbtools.config.RedisConnectionManager;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import redis.clients.jedis.JedisCluster;
 
@@ -13,11 +10,11 @@ import java.util.*;
  * Redis SET命令工具（集群模式）
  */
 @Component
-@RequiredArgsConstructor
-public class SetTool implements RedisTool {
+public class SetTool extends AbstractRedisTool {
 
-    private final RedisConnectionManager connectionManager;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    public SetTool(RedisConnectionManager connectionManager) {
+        super(connectionManager);
+    }
 
     @Override
     public String getToolName() {
@@ -25,33 +22,27 @@ public class SetTool implements RedisTool {
     }
 
     @Override
-    public ToolInfo getToolInfo() {
-        Map<String, Object> schema = new HashMap<>();
-        schema.put("type", "object");
-
-        Map<String, Object> properties = RedisToolHelper.createBaseProperties();
-        properties.put("key", RedisToolHelper.createProperty("string", "Redis键名"));
-        properties.put("value", RedisToolHelper.createProperty("string", "值"));
-        properties.put("expireSeconds", RedisToolHelper.createProperty("integer", "过期时间(秒)"));
-
-        schema.put("properties", properties);
-        schema.put("required", Arrays.asList("host", "key", "value"));
-
-        return ToolInfo.builder()
-                .name(getToolName())
-                .description("设置Redis键值对，支持过期时间(秒)")
-                .inputSchema(schema)
-                .build();
+    protected String getToolDescription() {
+        return "设置Redis键值对，支持过期时间(秒)";
     }
 
     @Override
-    public Object execute(Map<String, Object> arguments) throws Exception {
-        String host = (String) arguments.get("host");
-        Integer port = RedisToolHelper.getIntegerArgument(arguments, "port", 6379);
-        String password = (String) arguments.get("password");
+    protected Map<String, Object> getAdditionalProperties() {
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("key", RedisToolHelper.createProperty("string", "Redis键名"));
+        properties.put("value", RedisToolHelper.createProperty("string", "值"));
+        properties.put("expireSeconds", RedisToolHelper.createProperty("integer", "过期时间(秒)"));
+        return properties;
+    }
 
-        JedisCluster jedisCluster = connectionManager.getJedisCluster(host, port, password);
+    @Override
+    protected List<String> getAdditionalRequiredFields() {
+        return Arrays.asList("key", "value");
+    }
 
+    @Override
+    protected Map<String, Object> executeRedisCommand(
+            JedisCluster jedisCluster, Map<String, Object> arguments) {
         String key = (String) arguments.get("key");
         String value = String.valueOf(arguments.get("value"));
 
@@ -67,7 +58,6 @@ public class SetTool implements RedisTool {
         response.put("success", "OK".equals(result));
         response.put("key", key);
         response.put("value", value);
-
-        return objectMapper.writeValueAsString(response);
+        return response;
     }
 }
